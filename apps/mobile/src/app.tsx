@@ -1,5 +1,5 @@
-import { getHealth, serverFetch } from "@lumen/api-client";
-import type { HealthOutput } from "@lumen/api-client";
+import { getHealth, serverFetch } from "./api/index.ts";
+import type { HealthOutput } from "./api/index.ts";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";

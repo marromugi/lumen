@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
-    "packages/api-client/src/generated/**",
+    "apps/mobile/src/api/generated/**",
     "apps/server/openapi.json",
     "pnpm-lock.yaml"
   ]

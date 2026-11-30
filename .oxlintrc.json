@@ -14,5 +14,5 @@
     "typescript/switch-exhaustiveness-check": "error"
   },
   "env": { "builtin": true },
-  "ignorePatterns": ["packages/api-client/src/generated/**"]
+  "ignorePatterns": ["apps/mobile/src/api/generated/**"]
 }
