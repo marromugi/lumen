@@ -16,8 +16,9 @@ export class Lumen extends Agent {
     void ctx.blockConcurrencyWhile(async () => migrate(db, migrations));
   }
 
+  /** A wake that keeps failing is deleted; this one comes back. */
   override async onStart() {
-    await this.#wakeForNext();
+    await this.schedule("*/5 * * * *", "wake", undefined, { idempotent: true });
   }
 
   async createEvent(input: EventInput) {

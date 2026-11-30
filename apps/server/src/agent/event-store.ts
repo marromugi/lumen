@@ -64,6 +64,8 @@ export class EventStore {
   replace(id: string, input: EventInput, now: Date): Event | undefined {
     return this.#db.transaction((tx) => {
       if (find(tx, id) === undefined) return undefined;
+      // What has come due fires even if its wake has not run yet.
+      fire(tx, now);
       tx.update(records).set(columns(input)).where(eq(records.id, id)).run();
       forget(tx, id);
       remind(tx, id, input, now);
@@ -91,11 +93,7 @@ export class EventStore {
   }
 
   fireDue(now: Date): void {
-    this.#db
-      .update(reminders)
-      .set({ firedAt: now.toISOString() })
-      .where(and(isNull(reminders.firedAt), lte(reminders.dueAt, now.toISOString())))
-      .run();
+    fire(this.#db, now);
   }
 
   notifications(): Notification[] {
@@ -174,5 +172,12 @@ function remind(db: Db, recordId: string, input: EventInput, now: Date) {
 function forget(db: Db, recordId: string) {
   db.delete(reminders)
     .where(and(eq(reminders.recordId, recordId), isNull(reminders.firedAt)))
+    .run();
+}
+
+function fire(db: Db, now: Date) {
+  db.update(reminders)
+    .set({ firedAt: now.toISOString() })
+    .where(and(isNull(reminders.firedAt), lte(reminders.dueAt, now.toISOString())))
     .run();
 }

@@ -150,6 +150,18 @@ test("a reminder an event gets when it is replaced fires", async () => {
   await vi.waitFor(async () => expect(await fired()).toEqual(["replaced"]), 8000);
 }, 20_000);
 
+test("editing an event between a reminder's due time and its wake keeps the reminder", async () => {
+  const due = Math.ceil(Date.now() / 1000) * 1000 + 2050;
+  const event = {
+    ...dueIn(0, "edited"),
+    when: { type: "timed", start: new Date(due + 60_000).toISOString() },
+  };
+  const created = await call("POST", "/events", event);
+  await new Promise((done) => setTimeout(done, due + 200 - Date.now()));
+  await call("PUT", `/events/${created.data.id}`, { ...event, note: "after" });
+  await vi.waitFor(async () => expect(await fired()).toEqual(["edited"]), 4000);
+}, 20_000);
+
 test("a reminder already past is not kept", async () => {
   await call("POST", "/events", dueIn(-10, "past"));
   await call("POST", "/events", dueIn(1, "next"));

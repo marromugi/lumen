@@ -45,3 +45,16 @@ test("a list whose end is not after its start is refused", async () => {
   const res = await createApp(noEvents).request(`/events?from=${at}&to=${at}`);
   expect(res.status).toBe(400);
 });
+
+test.each([
+  ["broken JSON", "application/json", "{bad"],
+  ["another content type", "text/plain", "hello"],
+])("%s is refused as the document says", async (_, type, body) => {
+  const res = await createApp(noEvents).request("/events", {
+    method: "POST",
+    body,
+    headers: { "content-type": type },
+  });
+  expect(res.status).toBe(400);
+  expect(await res.json()).toMatchObject({ error: "invalid" });
+});

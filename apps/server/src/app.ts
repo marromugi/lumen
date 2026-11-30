@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { HTTPException } from "hono/http-exception";
 import { Event, EventInput, EventQuery, Notification } from "./events/event.ts";
 import type { Events } from "./events/event.ts";
 
@@ -89,6 +90,15 @@ export function createApp(events: Events) {
       }));
       return c.json({ error: "invalid" as const, issues }, 400);
     },
+  });
+  app.onError((error, c) => {
+    if (error instanceof HTTPException && error.status < 500) {
+      // What the framework refuses before a schema sees it: broken JSON, another content type.
+      const issues = [{ path: "", message: error.message }];
+      return c.json({ error: "invalid" as const, issues }, 400);
+    }
+    console.error(error);
+    return c.text("Internal Server Error", 500);
   });
   return app
     .openapi(getHealth, (c) => c.json({ status: "ok" as const }, 200))
