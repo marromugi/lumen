@@ -1,0 +1,210 @@
+[
+  {
+    "id": "form-contact",
+    "tags": ["form"],
+    "prompt": "連絡先を登録したい。名前と電話番号を入力させて。",
+    "types": ["TextField"],
+    "inputs": 2,
+    "button": true,
+    "text": ["名前", "電話"]
+  },
+  {
+    "id": "form-expense",
+    "tags": ["form"],
+    "prompt": "経費を記録するフォームを出して。金額と用途とメモ。",
+    "types": ["TextField"],
+    "inputs": 3,
+    "button": true,
+    "text": ["金額", "用途", "メモ"]
+  },
+  {
+    "id": "form-prefill",
+    "tags": ["form"],
+    "prompt": "住所変更フォームを出して。今の郵便番号は150-0001で、それを初期値に入れておいて。",
+    "types": ["TextField"],
+    "inputs": 1,
+    "button": true,
+    "text": ["150-0001"]
+  },
+  {
+    "id": "form-long",
+    "tags": ["form"],
+    "prompt": "日記を書く欄を出して。タイトルと本文。本文は長文で書けるように。",
+    "types": ["TextField"],
+    "inputs": 2,
+    "button": true,
+    "text": ["タイトル", "本文"]
+  },
+  {
+    "id": "form-mixed",
+    "tags": ["form"],
+    "prompt": "旅行の希望を聞いて。行き先は自由入力、移動手段は電車・飛行機・車から一つ。",
+    "types": ["TextField", "ChoicePicker"],
+    "inputs": 2,
+    "button": true,
+    "text": [],
+    "opts": ["電車", "飛行機", "車"]
+  },
+  {
+    "id": "choice-single",
+    "tags": ["choice"],
+    "prompt": "夕飯を和食・中華・イタリアンから一つ選ばせて。",
+    "types": ["ChoicePicker"],
+    "inputs": 1,
+    "button": true,
+    "text": [],
+    "opts": ["和食", "中華", "イタリアン"]
+  },
+  {
+    "id": "choice-multi",
+    "tags": ["choice"],
+    "prompt": "通知してほしい曜日を月〜日から複数選べるようにして。",
+    "types": ["ChoicePicker"],
+    "inputs": 1,
+    "button": true,
+    "variant": "multipleSelection",
+    "text": [],
+    "opts": ["月", "火", "水", "木", "金", "土", "日"]
+  },
+  {
+    "id": "choice-default",
+    "tags": ["choice"],
+    "prompt": "通知の頻度を毎日・毎週・毎月から選ばせて。最初は毎週を選んだ状態で。",
+    "types": ["ChoicePicker"],
+    "inputs": 1,
+    "button": true,
+    "text": [],
+    "opts": ["毎日", "毎週", "毎月"]
+  },
+  {
+    "id": "choice-two",
+    "tags": ["choice"],
+    "prompt": "コーヒーの注文を聞いて。サイズはS/M/L、温度はホット/アイス。",
+    "types": ["ChoicePicker"],
+    "inputs": 2,
+    "button": true,
+    "text": [],
+    "opts": ["S", "M", "L", "ホット", "アイス"]
+  },
+  {
+    "id": "choice-time",
+    "tags": ["choice"],
+    "prompt": "歯医者の予約候補、12/3 10:00、12/4 15:00、12/5 18:30 から選ばせて。",
+    "types": ["ChoicePicker"],
+    "inputs": 1,
+    "button": true,
+    "text": ["15:00", "18:30"],
+    "opts": ["12/3", "12/4", "12/5"]
+  },
+  {
+    "id": "show-weather",
+    "tags": ["show"],
+    "prompt": "この天気をカードで見せて。東京、晴れ、最高14度、最低5度。",
+    "types": ["Card", "Text"],
+    "inputs": 0,
+    "button": false,
+    "text": ["東京", "晴れ", "(?<!\\d)14(?!\\d)", "(?<!\\d)5(?!\\d)"]
+  },
+  {
+    "id": "show-flight",
+    "tags": ["show"],
+    "prompt": "フライト情報をカードにして。NH106、羽田発サンフランシスコ行き、12/10 22:55出発。",
+    "types": ["Card", "Text"],
+    "inputs": 0,
+    "button": false,
+    "text": ["NH106", "羽田", "22:55"]
+  },
+  {
+    "id": "show-list",
+    "tags": ["show"],
+    "prompt": "買い物リストを画面で見せて。牛乳、卵、パン、りんご。",
+    "types": ["Text"],
+    "inputs": 0,
+    "button": false,
+    "text": ["牛乳", "卵", "パン", "りんご"]
+  },
+  {
+    "id": "show-compare",
+    "tags": ["show"],
+    "prompt": "2つのプランを横に並べて見せて。無料：0円、保存3件。有料：月500円、保存無制限。",
+    "types": ["Row", "Text"],
+    "inputs": 0,
+    "button": false,
+    "text": ["無料", "500", "無制限"]
+  },
+  {
+    "id": "show-cards",
+    "tags": ["show"],
+    "prompt": "今日の予定を1件ずつカードで。9:00 朝会、13:00 歯医者、19:00 夕食。",
+    "types": ["Card", "Text"],
+    "inputs": 0,
+    "button": false,
+    "text": ["9:00", "歯医者", "19:00"]
+  },
+  {
+    "id": "act-task",
+    "tags": ["action"],
+    "prompt": "「請求書を送る」というタスクを、完了ボタンと明日に延期ボタン付きで見せて。",
+    "types": ["Button"],
+    "inputs": 0,
+    "button": true,
+    "buttons": 2,
+    "text": ["請求書"],
+    "btns": ["完了", "延期"]
+  },
+  {
+    "id": "act-rsvp",
+    "tags": ["action"],
+    "prompt": "12/20の忘年会の出欠を、参加と不参加のボタンで聞いて。",
+    "types": ["Button"],
+    "inputs": 0,
+    "button": true,
+    "buttons": 2,
+    "text": ["忘年会"],
+    "btns": ["(?<!不)参加", "不参加"]
+  },
+  {
+    "id": "act-feedback",
+    "tags": ["action"],
+    "prompt": "この要約の評価を、満足度（良い/普通/悪い）と自由コメントで集めて。",
+    "types": ["ChoicePicker", "TextField"],
+    "inputs": 2,
+    "button": true,
+    "text": [],
+    "opts": ["良い", "普通", "悪い"]
+  },
+  {
+    "id": "big-profile",
+    "tags": ["big"],
+    "prompt": "プロフィール設定画面を作って。表示名、自己紹介、興味（音楽・映画・料理・運動から複数）、公開範囲（全員/友達のみ）。",
+    "types": ["TextField", "ChoicePicker"],
+    "inputs": 4,
+    "button": true,
+    "text": ["自己紹介"],
+    "opts": ["音楽", "映画", "料理", "運動", "全員", "友達"]
+  },
+  {
+    "id": "big-trip",
+    "tags": ["big"],
+    "prompt": "京都旅行の計画を、概要カード、日程（1日目 清水寺、2日目 嵐山）、宿の希望（ホテル/旅館）、予算の入力欄で一画面にまとめて。",
+    "types": ["Card", "ChoicePicker", "TextField"],
+    "inputs": 2,
+    "button": true,
+    "text": ["清水寺", "嵐山", "予算"],
+    "opts": ["ホテル", "旅館"]
+  },
+  { "id": "no-fact", "tags": ["no-ui"], "prompt": "富士山の高さは？", "ui": false },
+  { "id": "no-thanks", "tags": ["no-ui"], "prompt": "ありがとう、助かった", "ui": false },
+  {
+    "id": "no-explain",
+    "tags": ["no-ui"],
+    "prompt": "複利ってどういう意味か、短く教えて。",
+    "ui": false
+  },
+  {
+    "id": "no-translate",
+    "tags": ["no-ui"],
+    "prompt": "「お世話になっております」を英語にして。",
+    "ui": false
+  }
+]

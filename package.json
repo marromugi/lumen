@@ -1,0 +1,24 @@
+{
+  "name": "lumen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "pnpm generate",
+    "generate": "pnpm -r run generate",
+    "dev:server": "pnpm --filter @lumen/server dev",
+    "dev:mobile": "pnpm --filter @lumen/mobile start",
+    "format": "oxfmt",
+    "check": "pnpm generate && oxfmt --check && oxlint --deny-warnings && pnpm typecheck && pnpm test",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test"
+  },
+  "devDependencies": {
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
