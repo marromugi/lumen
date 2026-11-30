@@ -1,6 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["src"],
-  "exclude": ["src/worker.ts"]
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "drizzle.config.ts"],
+  "exclude": ["src/worker.ts", "src/agent", "src/env.d.ts"]
 }

@@ -14,5 +14,5 @@
     "typescript/switch-exhaustiveness-check": "error"
   },
   "env": { "builtin": true },
-  "ignorePatterns": ["apps/mobile/src/api/generated/**"]
+  "ignorePatterns": ["apps/mobile/src/api/generated/**", "apps/server/drizzle/**"]
 }
