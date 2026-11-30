@@ -39,3 +39,9 @@ test.each([
   expect(res.status).toBe(400);
   expect(await res.json()).toMatchObject({ error: "invalid" });
 });
+
+test("a list whose end is not after its start is refused", async () => {
+  const at = "2090-01-02T00:00:00Z";
+  const res = await createApp(noEvents).request(`/events?from=${at}&to=${at}`);
+  expect(res.status).toBe(400);
+});

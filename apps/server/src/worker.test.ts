@@ -135,6 +135,21 @@ test("an earlier reminder added later fires first, and the later one still fires
   await vi.waitFor(async () => expect(await fired()).toEqual(["later", "sooner"]), 8000);
 }, 20_000);
 
+test("a later reminder added after an earlier one fires too, and neither fires twice", async () => {
+  await call("POST", "/events", dueIn(2, "sooner"));
+  await call("POST", "/events", dueIn(5, "later"));
+  await vi.waitFor(async () => expect(await fired()).toEqual(["sooner"]), 4500);
+  const first = (await call("GET", "/notifications")).data[0];
+  await vi.waitFor(async () => expect(await fired()).toEqual(["later", "sooner"]), 8000);
+  expect((await call("GET", "/notifications")).data[1]).toEqual(first);
+}, 20_000);
+
+test("a reminder an event gets when it is replaced fires", async () => {
+  const created = await call("POST", "/events", { ...dentist, reminders: [] });
+  await call("PUT", `/events/${created.data.id}`, dueIn(2, "replaced"));
+  await vi.waitFor(async () => expect(await fired()).toEqual(["replaced"]), 8000);
+}, 20_000);
+
 test("a reminder already past is not kept", async () => {
   await call("POST", "/events", dueIn(-10, "past"));
   await call("POST", "/events", dueIn(1, "next"));
