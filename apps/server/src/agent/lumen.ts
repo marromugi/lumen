@@ -34,7 +34,7 @@ export class Lumen extends Agent {
   }
 
   cancelEvent(id: string) {
-    return this.#events.cancel(id);
+    return this.#events.cancel(id, new Date());
   }
 
   getEvent(id: string) {

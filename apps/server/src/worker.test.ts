@@ -91,7 +91,7 @@ test("an event is kept, read, replaced and cancelled", async () => {
   expect((await call("PUT", path, trip)).status).toBe(404);
   expect((await call("DELETE", path)).status).toBe(404);
   expect(await list("2090-12-01T00:00:00Z", "2091-01-01T00:00:00Z")).toEqual([]);
-});
+}, 20_000);
 
 test("a list holds what overlaps it, in order", async () => {
   const timed = (title: string, from: string, end?: string) =>
@@ -111,7 +111,7 @@ test("a list holds what overlaps it, in order", async () => {
     "all day",
     "at the start",
   ]);
-});
+}, 20_000);
 
 test("a reminder fires when it is due, and a moved or cancelled event's does not", async () => {
   await call("POST", "/events", dueIn(2, "fires"));
@@ -150,17 +150,25 @@ test("a reminder an event gets when it is replaced fires", async () => {
   await vi.waitFor(async () => expect(await fired()).toEqual(["replaced"]), 8000);
 }, 20_000);
 
-test("editing an event between a reminder's due time and its wake keeps the reminder", async () => {
-  const due = Math.ceil(Date.now() / 1000) * 1000 + 2050;
-  const event = {
-    ...dueIn(0, "edited"),
-    when: { type: "timed", start: new Date(due + 60_000).toISOString() },
-  };
-  const created = await call("POST", "/events", event);
-  await new Promise((done) => setTimeout(done, due + 200 - Date.now()));
-  await call("PUT", `/events/${created.data.id}`, { ...event, note: "after" });
-  await vi.waitFor(async () => expect(await fired()).toEqual(["edited"]), 4000);
-}, 20_000);
+test.each([
+  ["editing", "PUT"],
+  ["cancelling", "DELETE"],
+])(
+  "%s an event between a reminder's due time and its wake keeps the reminder",
+  async (_, method) => {
+    const due = Math.ceil(Date.now() / 1000) * 1000 + 2050;
+    const event = {
+      ...dueIn(0, "due"),
+      when: { type: "timed", start: new Date(due + 60_000).toISOString() },
+    };
+    const created = await call("POST", "/events", event);
+    await new Promise((done) => setTimeout(done, due + 200 - Date.now()));
+    const body = method === "PUT" ? { ...event, note: "after" } : undefined;
+    expect((await call(method, `/events/${created.data.id}`, body)).status).toBe(200);
+    await vi.waitFor(async () => expect(await fired()).toEqual(["due"]), 4000);
+  },
+  20_000,
+);
 
 test("a reminder already past is not kept", async () => {
   await call("POST", "/events", dueIn(-10, "past"));

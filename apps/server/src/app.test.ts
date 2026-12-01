@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createApp } from "./app.ts";
 import { noEvents } from "./events/no-events.ts";
 
@@ -57,4 +57,15 @@ test.each([
   });
   expect(res.status).toBe(400);
   expect(await res.json()).toMatchObject({ error: "invalid" });
+});
+
+test("a failure inside is logged, and its message is not sent", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const failure = new Error("from inside");
+  const events = { ...noEvents, notifications: () => Promise.reject(failure) };
+  const res = await createApp(events).request("/notifications");
+  expect(res.status).toBe(500);
+  expect(await res.text()).toBe("Internal Server Error");
+  expect(log).toHaveBeenCalledWith(failure);
+  log.mockRestore();
 });
