@@ -15,3 +15,6 @@ node_modules/
 /apps/mobile/android/
 .expo/
 expo-env.d.ts
+
+# written by `wrangler dev`
+.wrangler/

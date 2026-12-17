@@ -1,9 +1,10 @@
 import { createApp } from "@lumen/server/app";
+import { noEvents } from "@lumen/server/no-events";
 import { expect, test } from "vitest";
 import { getHealth, serverFetch } from "./index.ts";
 
 const toApp = serverFetch("http://lumen.test", async (input, init) =>
-  createApp().request(input, init),
+  createApp(noEvents).request(input, init),
 );
 
 test("the generated client reads the real server's answer", async () => {

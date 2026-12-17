@@ -3,24 +3,31 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./app": "./src/app.ts"
+    "./app": "./src/app.ts",
+    "./no-events": "./src/events/no-events.ts"
   },
   "scripts": {
-    "dev": "node --watch src/main.ts",
-    "start": "node src/main.ts",
+    "dev": "wrangler dev --ip \"${HOST:-localhost}\"",
     "generate": "node src/write-openapi.ts",
-    "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "typecheck": "tsc -p . && tsc -p tsconfig.worker.json",
+    "test": "vitest run",
+    "migration": "drizzle-kit generate"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.3",
+    "agents": "0.34.1",
+    "ai": "7.0.185",
+    "drizzle-orm": "0.45.4",
     "hono": "^4.13.23",
+    "react": "19.3.0",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261129.1",
     "@types/node": "catalog:",
+    "drizzle-kit": "0.31.11",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "wrangler": "4.169.1"
   }
 }

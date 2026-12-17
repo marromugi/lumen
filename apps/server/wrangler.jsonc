@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lumen",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  // There is no sign-in yet, so nothing is reachable from outside even if it is deployed.
+  "workers_dev": false,
+  "preview_urls": false,
+  "dev": { "port": 8787 },
+  "durable_objects": { "bindings": [{ "name": "Lumen", "class_name": "Lumen" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lumen"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+}
