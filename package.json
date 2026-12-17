@@ -6,7 +6,6 @@
     "prepare": "pnpm generate",
     "generate": "pnpm -r run generate",
     "dev:server": "pnpm --filter @lumen/server dev",
-    "dev:mobile": "pnpm --filter @lumen/mobile start",
     "format": "oxfmt",
     "check": "pnpm generate && oxfmt --check && oxlint --deny-warnings && pnpm typecheck && pnpm test",
     "typecheck": "pnpm -r run typecheck",

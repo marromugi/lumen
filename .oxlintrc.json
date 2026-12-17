@@ -1,18 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "vitest"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
   "categories": { "correctness": "error", "suspicious": "error" },
   "options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
   "rules": {
-    "react/react-in-jsx-scope": "off",
-    "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "error",
-    "react/style-prop-object": ["error", { "allow": ["StatusBar"] }],
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-floating-promises": "error",
     "typescript/switch-exhaustiveness-check": "error"
   },
   "env": { "builtin": true },
-  "ignorePatterns": ["apps/mobile/src/api/generated/**", "apps/server/drizzle/**"]
+  "ignorePatterns": ["apps/server/drizzle/**"]
 }

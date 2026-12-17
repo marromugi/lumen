@@ -1,9 +1,4 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [
-    "apps/mobile/src/api/generated/**",
-    "apps/server/drizzle/**",
-    "apps/server/openapi.json",
-    "pnpm-lock.yaml"
-  ]
+  "ignorePatterns": ["apps/server/drizzle/**", "apps/server/openapi.json", "pnpm-lock.yaml"]
 }
