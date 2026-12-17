@@ -1,5 +1,6 @@
 import Foundation
 import OSLog
+import OpenAPIRuntime
 
 @MainActor
 @Observable
@@ -7,7 +8,14 @@ final class EventListModel {
   enum State: Equatable {
     case loading
     case loaded([EventDay])
-    case failed
+    case failed(LoadFailure)
+  }
+
+  enum LoadFailure: Equatable {
+    /// No answer came back from the server.
+    case unreachable
+    /// The server answered, but not with a list the app can show.
+    case unreadable
   }
 
   /// How far ahead the list reaches, counted from the start of today.
@@ -18,13 +26,15 @@ final class EventListModel {
   private let calendar: Calendar
   private let logger = Logger(subsystem: "dev.marromugi.lumen", category: "events")
 
-  init(client: any APIProtocol, calendar: Calendar = .current) {
+  /// `calendar` defaults to one that follows the phone's time zone as it changes.
+  init(client: any APIProtocol, calendar: Calendar = .autoupdatingCurrent) {
     self.client = client
     self.calendar = calendar
   }
 
-  /// Keeps what is shown while it loads, so a refresh does not blank the list.
+  /// A list already shown stays while it reloads; a failure gives way to loading.
   func load(now: Date) async {
+    if case .failed = state { state = .loading }
     let from = calendar.startOfDay(for: now)
     guard let to = calendar.date(byAdding: .day, value: Self.days, to: from) else {
       preconditionFailure("adding \(Self.days) days to \(from) has no answer")
@@ -36,7 +46,12 @@ final class EventListModel {
     } catch {
       guard !Task.isCancelled else { return }
       logger.error("loading events failed: \(String(describing: error), privacy: .public)")
-      state = .failed
+      state = .failed(Self.failure(error))
     }
+  }
+
+  private static func failure(_ error: any Error) -> LoadFailure {
+    if let error = error as? ClientError, error.underlyingError is URLError { return .unreachable }
+    return .unreadable
   }
 }

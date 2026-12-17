@@ -2,13 +2,18 @@ import SwiftUI
 
 struct EventList: View {
   let model: EventListModel
+  @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
     NavigationStack {
       content
         .navigationTitle("予定")
     }
-    .task { await model.load(now: .now) }
+    // Loads on launch, and again each time the app comes back, so the first day stays today.
+    .task(id: scenePhase) {
+      guard scenePhase == .active else { return }
+      await model.load(now: .now)
+    }
   }
 
   @ViewBuilder
@@ -16,20 +21,24 @@ struct EventList: View {
     switch model.state {
     case .loading:
       ProgressView()
-    case .failed:
+    case .failed(let failure):
       ContentUnavailableView {
-        Label("予定を読み込めませんでした", systemImage: "exclamationmark.triangle")
+        Label(failure.title, systemImage: "exclamationmark.triangle")
       } description: {
-        Text("サーバにつながっているか確かめてください。")
+        Text(failure.advice)
       } actions: {
         Button("もう一度読み込む") { Task { await model.load(now: .now) } }
       }
     case .loaded(let days) where days.isEmpty:
-      ContentUnavailableView(
-        "予定はありません",
-        systemImage: "calendar",
-        description: Text("今日から \(EventListModel.days) 日の間に予定はありません。")
-      )
+      // A ScrollView, so the empty screen can still be pulled to refresh.
+      ScrollView {
+        ContentUnavailableView(
+          "予定はありません",
+          systemImage: "calendar",
+          description: Text("今日から \(EventListModel.days) 日の間に予定はありません。")
+        )
+        .containerRelativeFrame(.vertical)
+      }
       .refreshable { await model.load(now: .now) }
     case .loaded(let days):
       List(days) { day in
@@ -42,6 +51,22 @@ struct EventList: View {
   }
 }
 
+extension EventListModel.LoadFailure {
+  fileprivate var title: String {
+    switch self {
+    case .unreachable: "サーバにつながりません"
+    case .unreadable: "予定を読み込めませんでした"
+    }
+  }
+
+  fileprivate var advice: String {
+    switch self {
+    case .unreachable: "サーバが動いているか、接続先が正しいか確かめてください。"
+    case .unreadable: "サーバでエラーが起きたか、アプリとサーバの版が合っていません。"
+    }
+  }
+}
+
 private struct EventRowView: View {
   let row: EventRow
 
@@ -49,7 +74,7 @@ private struct EventRowView: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(row.title)
       HStack(spacing: 8) {
-        Text(time)
+        Text(row.time(locale: .autoupdatingCurrent, calendar: .autoupdatingCurrent))
         if let place = row.place {
           Text("\(Image(systemName: "mappin")) \(place)")
         }
@@ -58,18 +83,5 @@ private struct EventRowView: View {
       .foregroundStyle(.secondary)
     }
     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-  }
-
-  private var time: String {
-    switch row.when {
-    case .timed(let start, nil):
-      start.formatted(date: .omitted, time: .shortened)
-    case .timed(let start, let end?):
-      (start..<max(start, end)).formatted(.interval.hour().minute())
-    case .allDay(_, nil):
-      "終日"
-    case .allDay(_, let last?):
-      "終日（\(last.formatted(.dateTime.month().day())) まで）"
-    }
   }
 }

@@ -3,13 +3,22 @@ import OpenAPIRuntime
 import OpenAPIURLSession
 
 extension Client {
-  /// The server writes every instant with `toISOString`, which always carries milliseconds.
   static func lumen(serverURL: URL, transport: any ClientTransport = URLSessionTransport()) -> Client {
-    Client(
-      serverURL: serverURL,
-      configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
-      transport: transport
-    )
+    Client(serverURL: serverURL, configuration: .init(dateTranscoder: ServerDates()), transport: transport)
+  }
+}
+
+/// Reads instants with or without fractional seconds, and with any offset; writes them with milliseconds, as the
+/// server does. The OpenAPI document says only `date-time`, so every one of those forms is a valid answer.
+struct ServerDates: DateTranscoder {
+  private static let style = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+
+  func encode(_ date: Date) throws -> String {
+    Self.style.format(date)
+  }
+
+  func decode(_ text: String) throws -> Date {
+    try Self.style.parse(text)
   }
 }
 
