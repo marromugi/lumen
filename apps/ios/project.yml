@@ -1,0 +1,75 @@
+name: Lumen
+options:
+  bundleIdPrefix: dev.marromugi
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6"
+    SWIFT_STRICT_CONCURRENCY: complete
+packages:
+  swift-openapi-generator:
+    url: https://github.com/apple/swift-openapi-generator
+    from: 1.10.0
+  swift-openapi-runtime:
+    url: https://github.com/apple/swift-openapi-runtime
+    from: 1.8.0
+  swift-openapi-urlsession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    from: 1.1.0
+  swift-http-types:
+    url: https://github.com/apple/swift-http-types
+    from: 1.4.0
+targets:
+  Lumen:
+    type: application
+    platform: iOS
+    sources:
+      - path: Lumen
+    dependencies:
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-openapi-urlsession
+        product: OpenAPIURLSession
+    buildToolPlugins:
+      - plugin: OpenAPIGenerator
+        package: swift-openapi-generator
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.marromugi.lumen
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        LUMEN_SERVER_URL: http://localhost:8787
+    info:
+      path: Lumen/Info.plist
+      properties:
+        CFBundleDisplayName: lumen
+        LumenServerURL: $(LUMEN_SERVER_URL)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  LumenTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LumenTests
+    dependencies:
+      - target: Lumen
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-http-types
+        product: HTTPTypes
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Lumen:
+    build:
+      targets:
+        Lumen: all
+        LumenTests: [test]
+    test:
+      targets:
+        - LumenTests

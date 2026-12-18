@@ -17,3 +17,30 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.1
+          cache: pnpm
+      # `prepare` runs `pnpm generate`, which writes the openapi.json the app builds from.
+      - run: pnpm install --frozen-lockfile
+      - run: brew install xcodegen
+      - working-directory: apps/ios
+        run: swift format lint --strict -r Lumen LumenTests
+      - working-directory: apps/ios
+        run: xcodegen generate
+      - working-directory: apps/ios
+        run: |
+          # An iPhone on the newest iOS runtime; the app needs iOS 26 or later.
+          udid=$(xcrun simctl list devices available -j | jq -r '
+            .devices | to_entries
+            | map(select(.key | test("iOS-[0-9]+-[0-9]+$")))
+            | sort_by(.key | capture("iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)$") | [(.major | tonumber), (.minor | tonumber)])
+            | map(.value[] | select(.name | startswith("iPhone")))
+            | last | .udid')
+          xcodebuild test -project Lumen.xcodeproj -scheme Lumen -destination "id=$udid" \
+            -skipPackagePluginValidation -collect-test-diagnostics never
